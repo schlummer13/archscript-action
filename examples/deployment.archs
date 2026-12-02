@@ -1,0 +1,24 @@
+project Deployment
+
+cluster Production {
+  platform "Docker Swarm"
+
+  server "app-01" {
+    os "Ubuntu 24.04"
+    container api {
+      image "shop/api:1.4"
+      element service "Order API" as orders {
+        tech "Rust"
+      }
+    }
+  }
+
+  server "db-01" {
+    container postgres {
+      image "postgres:17"
+      element database "Orders DB" as db
+    }
+  }
+}
+
+relation orders -> db : SQL

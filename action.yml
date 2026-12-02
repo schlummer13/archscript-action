@@ -1,0 +1,43 @@
+name: ArchScript Diagrams
+description: Turns ArchScript architecture code in Markdown and .archs files into diagrams GitHub can show, and keeps them up to date.
+author: Florian Fenzl
+branding:
+  icon: layers
+  color: blue
+inputs:
+  markdown:
+    description: Markdown files to scan for ```archscript blocks (globs, comma or newline separated).
+    default: "**/*.md"
+  files:
+    description: ArchScript files to render next to themselves as .archs.svg (globs).
+    default: "**/*.archs"
+  output-dir:
+    description: Folder for the images of Markdown blocks.
+    default: docs/diagrams
+  format:
+    description: "svg: an image below each block. mermaid: a Mermaid block GitHub draws itself."
+    default: svg
+  theme:
+    description: "auto (light and dark image, chosen by the reader's GitHub theme), light, dark, blueprint-light or blueprint-dark."
+    default: auto
+  colors:
+    description: Colour elements by category.
+    default: "false"
+  direction:
+    description: "Layout direction: down or right."
+    default: down
+  check:
+    description: Only check. Fails when a diagram is out of date or a block has a syntax error, and changes nothing. For pull requests.
+    default: "false"
+  commit:
+    description: Commit and push updated files.
+    default: "true"
+  commit-message:
+    description: Message of that commit.
+    default: Update ArchScript diagrams
+outputs:
+  changed:
+    description: Number of files that were (or, with check, would be) updated.
+runs:
+  using: node24
+  main: dist/index.js

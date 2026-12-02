@@ -1,0 +1,23 @@
+name: Test
+on:
+  push:
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Diagrams in examples/ are up to date
+        uses: ./
+        with:
+          markdown: examples/**/*.md
+          files: examples/**/*.archs
+          output-dir: examples/diagrams
+          check: true
+      - name: A broken block fails
+        run: |
+          mkdir -p /tmp/broken && cd /tmp/broken
+          printf '```archscript\nelement service "A" as a {\n```\n' > README.md
+          if GITHUB_WORKSPACE=/tmp/broken INPUT_COMMIT=false node "$GITHUB_WORKSPACE_ORIG/dist/index.js"; then exit 1; fi
+        env:
+          GITHUB_WORKSPACE_ORIG: ${{ github.workspace }}
