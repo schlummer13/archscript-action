@@ -1,5 +1,5 @@
 name: ArchScript Diagrams
-description: Turns ArchScript architecture code in Markdown and .archs files into diagrams GitHub can show, and keeps them up to date.
+description: Turns ArchScript architecture code into diagrams GitHub can show, reviews C4 models (Structurizr DSL) with architecture rules and shows architecture changes in pull requests.
 author: Florian Fenzl
 branding:
   icon: layers
@@ -35,6 +35,21 @@ inputs:
   commit-message:
     description: Message of that commit.
     default: Update ArchScript diagrams
+  c4:
+    description: "Structurizr workspaces (C4 models) to review with all ArchScript architecture rules (globs). Findings become annotations on the .dsl lines. none turns the review off."
+    default: "**/workspace.dsl"
+  c4-fail-on:
+    description: "Fail the run when the C4 review finds something at this level or above: error, warning, info or none."
+    default: none
+  code-drift:
+    description: "Compare .archs models with the imports in the repository's source code (TypeScript, JavaScript, Python, Java, Kotlin, Go, C#) and annotate dependencies the model does not have. auto: only models whose elements have a `code` property. true: also map folders to elements by name. false: off."
+    default: auto
+  pr-comment:
+    description: "In pull requests, post (and keep updating) a comment with the architecture changes: score before and after, new and resolved findings, and a diagram with added, changed and removed elements. Needs `permissions: pull-requests: write`."
+    default: "true"
+  github-token:
+    description: Token for the pull request comment.
+    default: ${{ github.token }}
 outputs:
   changed:
     description: Number of files that were (or, with check, would be) updated.

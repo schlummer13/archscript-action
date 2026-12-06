@@ -5,6 +5,10 @@ turns ` ```archscript ` blocks and `.archs` files into images (or Mermaid) on ev
 push and keeps them up to date. The source stays readable in the file; the diagram can
 no longer go stale.
 
+It also **reviews C4 models** written in the Structurizr DSL with 33 architecture rules,
+reports **code drift** (dependencies in the source code the model doesn't have) and shows
+**architecture changes in pull requests** as a comment with a diagram.
+
 ![Example](examples/diagrams/examples-readme-1.svg)
 
 <sub>Drawn by this action from [examples/README.md](examples/README.md).</sub>
@@ -60,6 +64,11 @@ edit the block, not the region. Readers with GitHub's dark theme get a dark diag
 | `check` | `false` | only check: fail when something is out of date, change nothing |
 | `commit` | `true` | commit and push the updates |
 | `commit-message` | `Update ArchScript diagrams` | |
+| `c4` | `**/workspace.dsl` | Structurizr workspaces to review; `none` turns it off |
+| `c4-fail-on` | `none` | fail at `error`, `warning` or `info` findings of the C4 review |
+| `code-drift` | `auto` | compare `.archs` models with the imports in the code; `auto`: models with `code` properties, `true`: also by folder name, `false`: off |
+| `pr-comment` | `true` | comment architecture changes on pull requests |
+| `github-token` | `${{ github.token }}` | token for that comment |
 
 Output: `changed`, the number of updated files.
 
@@ -81,12 +90,45 @@ jobs:
 
 Syntax errors show up as annotations on the right line in either mode.
 
+### Architecture changes as a comment
+
+On pull requests that change an `.archs` file or a Structurizr workspace, the action posts a
+comment — and updates it with every push — with the review score and findings before and
+after, a diagram of the new model with **added** (green), **changed** (amber) and **removed**
+(red) elements and relations, new and resolved findings and the full list of changes.
+Give the workflow `pull-requests: write`:
+
+```yaml
+permissions:
+  contents: read
+  pull-requests: write
+```
+
+Without that permission the comment goes to the job summary.
+
+## C4 model review (Structurizr DSL)
+
+Every `workspace.dsl` is converted in memory and reviewed with all ArchScript rules —
+frontends talking to databases, shared data stores, cycles, missing owners, unencrypted
+links and more. Each finding is an annotation on its DSL line. Add metadata as Structurizr
+properties (`"owner" "Team Orders"`). Fail the check with `c4-fail-on: warning`.
+
+## Code drift
+
+Map elements to code and the action reports imports between elements that the model has no
+relation for — TypeScript, JavaScript, Python, Java, Kotlin, Go and C#:
+
+```archscript
+element frontend "Web Shop" as web { code "apps/web/**" }
+element service "Order API" as orders { code "services/orders/**, com.shop.orders" }
+```
+
 ## Good to know
 
 - Commits made with the default `GITHUB_TOKEN` do not start new workflow runs, so there
   is no loop.
 - Images are plain SVG files; GitHub, GitLab and every browser show them.
-- The action checks syntax only. Architecture rules, reviews and visual editing are in the
+- Visual editing, quick fixes, trace drift and the migration roadmap are in the
   [ArchScript apps](https://archscript.dev): the Playground, the VS Code extension and the
   apps for Mac, iPad and iPhone.
 - On websites and in wikis you can show live diagrams instead:
