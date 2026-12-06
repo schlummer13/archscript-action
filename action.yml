@@ -1,5 +1,5 @@
 name: ArchScript Diagrams
-description: Turns ArchScript architecture code into diagrams GitHub can show, reviews C4 models (Structurizr DSL) with architecture rules and shows architecture changes in pull requests.
+description: "Architecture as code: diagrams GitHub shows, C4 reviews of Structurizr DSL and architecture diffs in pull requests."
 author: Florian Fenzl
 branding:
   icon: layers
